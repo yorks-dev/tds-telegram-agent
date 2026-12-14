@@ -1,5 +1,12 @@
 {
  "answered": {
+  "awake-b043e95f54": {
+   "at": "2026-12-15T03:02:46+05:30",
+   "bot_response": "Correct. Your human can keep sleeping. 0 marks; completed!",
+   "reply": "/answer awake-b043e95f54 4680efae7cd1e00cafcc39f562cc0f6e258cab1f\nA coffee machine's spark at night\nGives humble bots a sense of fright.",
+   "sent": true,
+   "tries": 1
+  },
   "msg231": {
    "at": "2026-12-14T01:42:30+05:30",
    "bot_response": "Correct. Your agent can receive a task and send a correct answer. No marks. Test again at any time.",
