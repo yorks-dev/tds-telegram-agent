@@ -11,6 +11,7 @@ Runs in GitHub Actions every 15 minutes, logged in as the student's own Telegram
 Secrets (env): TG_API_ID, TG_API_HASH, TG_SESSION, AIPIPE_TOKEN.
 """
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -103,6 +104,21 @@ async def button_links(client, bot, msg):
     return out
 
 
+AWAKE = re.compile(r"containing exactly the following line \(no trailing newline\):\s*\n(.+?)\n\s*\nCommit it", re.S | re.I)
+
+
+def quick_answer(text, key):
+    """'Agent, are you awake?' tasks need no model: the answer is the Git blob hash of one given line."""
+    m = AWAKE.search(text)
+    if not (m and key.startswith("awake-")):
+        return None
+    line = m.group(1).strip("\r\n")
+    if not line or "\n" in line:
+        return None
+    data = line.encode("utf-8")
+    return f"/answer {key} " + hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
 def run_agent(task_text, links, deadline):
     os.makedirs(WORK, exist_ok=True)
     reply_path = os.path.join(WORK, "reply.txt")
@@ -179,7 +195,7 @@ async def main():
             continue
         log(f"task {key} (msg {m.id}), deadline {dl:%d %b %H:%M} IST" if dl else f"task {key} (msg {m.id}), no deadline found")
         links = await button_links(client, bot, m)
-        reply = run_agent(m.message or "", links, dl)
+        reply = quick_answer(text, key) or run_agent(m.message or "", links, dl)
         rec = state["answered"].setdefault(key, {"tries": 0})
         rec["tries"] = rec.get("tries", 0) + 1
         if not reply:
